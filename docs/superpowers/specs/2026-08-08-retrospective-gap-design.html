@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>retrospective-gap スキル設計</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --ink: #22251f; --muted: #6b6f63;
+    --accent: #3d6b4f; --accent-soft: #e4efe8; --border: #e2e0d8;
+    --code-bg: #f0efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1e1a; --card: #262923; --ink: #e8e7e1; --muted: #a4a89b;
+      --accent: #8fc2a3; --accent-soft: #2e3a32; --border: #3a3d35;
+      --code-bg: #202219;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.75; font-size: 16px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; }
+  header { border-bottom: 2px solid var(--accent); padding-bottom: 20px; margin-bottom: 36px; }
+  h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: .01em; }
+  .meta { color: var(--muted); font-size: .9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+  .badge {
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+    padding: 2px 12px; border-radius: 999px; font-size: .85rem;
+  }
+  h2 {
+    font-size: 1.25rem; margin: 44px 0 14px; padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+  section.card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-bottom: 8px;
+  }
+  ul { padding-left: 1.3em; margin: 8px 0; }
+  li { margin: 4px 0; }
+  code, pre {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: .86em;
+  }
+  code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; overflow-x: auto; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; }
+  .flow { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; }
+  .step .num {
+    flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--accent);
+    color: var(--card); font-weight: 700; display: flex; align-items: center;
+    justify-content: center; font-size: .9rem; margin-top: 3px;
+  }
+  .step b { display: block; }
+  .step p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+  .cols h3 { margin: 0 0 8px; font-size: 1rem; }
+  .ok h3 { color: var(--accent); }
+  .ng h3 { color: #b0603f; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; font-size: .93rem; }
+  th { background: var(--accent-soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>retrospective-gap スキル設計</h1>
+    <div class="meta">
+      <span>2026-08-08</span>
+      <span class="badge">承認済み</span>
+    </div>
+  </header>
+
+  <h2>目的</h2>
+  <section class="card">
+    <p><b>Goal / Evidence / Gap / Action</b> のフレームワークでギャップ分析型の振り返りを行う Claude Code スキル。</p>
+    <p>利用シーン: <b>定期的なチーム振り返り</b>、<b>個人の評価・成長振り返り</b></p>
+  </section>
+
+  <h2>スコープ</h2>
+  <section class="card">
+    <div class="cols">
+      <div class="ok">
+        <h3>やること</h3>
+        <ul>
+          <li>対象者は個人(複数可)またはチーム。対象者ごとに Goal と Evidence 元を紐付け</li>
+          <li>ユーザー提供のポインタ(Slack チャンネル/スレッド URL、Git リポジトリ、議事録ファイル、Notion ページ等)からスキルが Evidence を収集</li>
+          <li>定性的な強み/課題の抽出 + 次期に向けた Action 提案(出典引用付き)</li>
+        </ul>
+      </div>
+      <div class="ng">
+        <h3>やらないこと (YAGNI)</h3>
+        <ul>
+          <li>達成度スコアリング</li>
+          <li>前回振り返りとの自動比較</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <h2>ディレクトリ構成</h2>
+  <section class="card">
+<pre><code>skills/retrospective-gap/
+├── SKILL.md                  # ワークフロー本体
+└── templates/
+    ├── config.yaml           # 設定ファイルのスキーマ例
+    └── report.html           # HTMLレポート雛形</code></pre>
+  </section>
+
+  <h2>ワークフロー</h2>
+  <section class="card">
+    <div class="flow">
+      <div class="step"><span class="num">1</span><div><b>設定の解決</b><p>引数に設定ファイルがあればロード。なければ対話でヒアリング(対象者、Goal、Evidence元、期間)し <code>retro-config.yaml</code> に保存。2回目以降はファイル指定+期間変更のみで再実行可能。</p></div></div>
+      <div class="step"><span class="num">2</span><div><b>Evidence収集</b><p>Slack MCP、<code>git log --author</code>、ローカルファイル、Notion MCP 等で取得。取得できなかったソースは明示的に報告。</p></div></div>
+      <div class="step"><span class="num">3</span><div><b>Gap分析</b><p>対象者ごとに Goal → Evidence(出典引用) → Gap → 強み・課題 → Action提案 を作成。</p></div></div>
+      <div class="step"><span class="num">4</span><div><b>ドラフト確認(必須)</b><p>レポート生成前に要旨をテキストで提示し、事実誤認や Evidence 不足をユーザーと補正。</p></div></div>
+      <div class="step"><span class="num">5</span><div><b>レポート生成</b><p>デフォルトは全員分を1つのHTML(サマリー+対象者別セクション)。<code>--format markdown|pdf</code> で切替。PDF は HTML から Chrome headless print で生成。</p></div></div>
+    </div>
+  </section>
+
+  <h2>設定ファイルスキーマ</h2>
+  <section class="card">
+<pre><code>period: 2026-07-01..2026-07-31
+output: html   # html | markdown | pdf
+subjects:
+  - name: 田中
+    goals:
+      - "APIのレスポンス改善をリードする"
+    evidence:
+      - type: slack-channel   # slack-channel | slack-thread | git | file | notion
+        ref: "#team-backend"
+      - type: git
+        ref: ~/develop/app
+        author: tanaka
+  - name: チーム全体
+    goals: []
+    evidence: []</code></pre>
+  </section>
+
+  <h2>HTMLレポート構成</h2>
+  <section class="card">
+    <ul>
+      <li><b>ヘッダー</b>: タイトル、対象期間、生成日</li>
+      <li><b>サマリー</b>: 全体傾向、主要な Gap と Action のハイライト</li>
+      <li><b>対象者別セクション</b>: Goal → Evidence(出典リンク/引用) → Gap → 強み・課題 → Action</li>
+      <li>ライト/ダークテーマ対応、単一ファイル・自己完結(外部リソース依存なし)</li>
+    </ul>
+  </section>
+
+  <h2>エラーハンドリング</h2>
+  <section class="card">
+    <table>
+      <tr><th>状況</th><th>挙動</th></tr>
+      <tr><td>Evidence元にアクセス不可(MCP未接続、権限不足等)</td><td>中断せず「未収集」としてドラフト確認時とレポートに明示</td></tr>
+      <tr><td>EvidenceがGoalに対して不十分</td><td>エラーで終わらせず「Evidenceが少ないため判断の確度が低い」ことを明記した上で、限られたEvidenceから見える範囲の見立てを記載。事実と推測は明確に区別する</td></tr>
+      <tr><td>Evidence不足時のAction提案</td><td>Goalに向けたアドバイスに加え、次回判断できるようEvidenceを残す工夫(Slackでの発信、PR説明の充実等)もActionに含める</td></tr>
+    </table>
+  </section>
+</div>
+</body>
+</html>
