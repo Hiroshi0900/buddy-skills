@@ -48,11 +48,14 @@ Goal(目標)に対して Evidence(事実)を集め、Gap(乖離)を特定し、A
 
 | type | 収集方法 |
 |------|----------|
-| slack-channel | Slack MCP の read_channel / search で期間内のメッセージを取得 |
-| slack-thread | Slack MCP の read_thread でスレッド全体を取得 |
+| slack-channel | Slack MCPの`slack_read_channel`(チャンネル指定時)または`slack_search_public`/`slack_search_public_and_private`(キーワード検索時)で期間内のメッセージを取得 |
+| slack-thread | Slack MCPの`slack_read_thread`でスレッド全体を取得 |
 | git | `git log --since --until [--author]` + 主要コミットの `git show --stat` |
 | file | Read ツールで読み込み |
-| notion | Notion MCP の fetch / search で取得 |
+| notion | Notion MCPの`notion-fetch`(URL指定時)または`notion-search`(キーワード検索時)で取得 |
+
+Slack/Notion MCPのツール名はサーバー設定により実際のプレフィックス(`mcp__<server>__<tool>`)が
+異なる場合がある。利用可能なMCPツール一覧から該当サーバーのツールを確認して呼び出す。
 
 **ルール:**
 - 収集できなかったソース(MCP未接続、権限不足、パス不存在等)は中断せず記録し、
@@ -95,7 +98,8 @@ Goal(目標)に対して Evidence(事実)を集め、Gap(乖離)を特定し、A
   ハイライト) → 対象者別セクション(Goal → Evidence → Gap → 強み・課題 → Action)。
   生成後 `open` で開く
 - **markdown**: 同じ構成を Markdown で生成
-- **pdf**: HTML を生成後、以下で変換する:
+- **pdf**: HTML を生成後、以下で変換する(macOS想定。Chromeのインストールパスが異なる場合や
+  他OSの場合は環境に応じたパス/コマンドに置き換える):
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --print-to-pdf=<出力パス> <HTMLパス>`
 
 出力ファイル名は `retro-report-<期間>.html` のように期間がわかる名前にする。
