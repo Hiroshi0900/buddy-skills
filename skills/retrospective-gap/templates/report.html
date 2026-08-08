@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --ink: #22251f; --muted: #6b6f63;
+    --accent: #3d6b4f; --accent-soft: #e4efe8; --border: #e2e0d8;
+    --code-bg: #f0efe9; --low-bg: #f7ecd9; --low-ink: #8a6a1f; --low-border: #e6cf9c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1e1a; --card: #262923; --ink: #e8e7e1; --muted: #a4a89b;
+      --accent: #8fc2a3; --accent-soft: #2e3a32; --border: #3a3d35;
+      --code-bg: #202219; --low-bg: #3a331f; --low-ink: #e0c07f; --low-border: #5a4c2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    line-height: 1.75; font-size: 16px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; }
+  header { border-bottom: 2px solid var(--accent); padding-bottom: 20px; margin-bottom: 36px; }
+  h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: .01em; }
+  .meta { color: var(--muted); font-size: .9rem; display: flex; gap: 16px; flex-wrap: wrap; }
+  .badge {
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+    padding: 2px 12px; border-radius: 999px; font-size: .85rem;
+  }
+  h2 {
+    font-size: 1.25rem; margin: 44px 0 14px; padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+  h3.subject-name {
+    font-size: 1.5rem; margin: 56px 0 16px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  h4.goal-title {
+    font-size: 1.05rem; margin: 0 0 10px; color: var(--accent);
+  }
+  section.card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-bottom: 16px;
+  }
+  section.goal-card { margin-bottom: 24px; }
+  ul { padding-left: 1.3em; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .block-label {
+    font-weight: 600; font-size: .85rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 6px;
+  }
+  .block-label:first-child { margin-top: 0; }
+  blockquote.evidence {
+    margin: 6px 0; padding: 10px 14px; background: var(--code-bg);
+    border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0;
+    font-size: .95rem; color: var(--ink);
+  }
+  blockquote.evidence a { color: var(--accent); text-decoration: none; }
+  blockquote.evidence a:hover { text-decoration: underline; }
+  blockquote.evidence cite {
+    display: block; margin-top: 4px; font-size: .82rem; color: var(--muted); font-style: normal;
+  }
+  .low-confidence {
+    display: inline-block; background: var(--low-bg); color: var(--low-ink);
+    border: 1px solid var(--low-border); font-weight: 600;
+    padding: 2px 10px; border-radius: 999px; font-size: .78rem; margin-left: 8px;
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+  .cols .strength h5, .cols .concern h5 { margin: 0 0 6px; font-size: .95rem; }
+  .cols .strength h5 { color: var(--accent); }
+  .cols .concern h5 { color: #b0603f; }
+  section.uncollected {
+    background: var(--low-bg); border: 1px solid var(--low-border);
+    border-radius: 10px; padding: 16px 20px; margin-top: 12px;
+  }
+  section.uncollected h4 {
+    margin: 0 0 8px; font-size: .95rem; color: var(--low-ink);
+  }
+  section.uncollected ul { margin: 0; }
+  section.uncollected li { color: var(--low-ink); font-size: .92rem; }
+  footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>{{TITLE}}</h1>
+    <div class="meta">
+      <span>対象期間: {{PERIOD}}</span>
+      <span class="badge">生成日: {{GENERATED_AT}}</span>
+    </div>
+  </header>
+
+  <h2>サマリー</h2>
+  <section class="card">
+    {{SUMMARY}}
+  </section>
+
+  <!-- SUBJECT-SECTION-START -->
+  <h3 class="subject-name">{{SUBJECT_NAME}}</h3>
+
+  <section class="card goal-card">
+    <h4 class="goal-title">Goal: {{GOAL_TEXT}}<span class="low-confidence">確度低</span></h4>
+
+    <div class="block-label">Evidence</div>
+    <blockquote class="evidence">
+      「{{EVIDENCE_QUOTE_1}}」
+      <cite><a href="{{EVIDENCE_SOURCE_URL_1}}">{{EVIDENCE_SOURCE_LABEL_1}}</a></cite>
+    </blockquote>
+    <blockquote class="evidence">
+      「{{EVIDENCE_QUOTE_2}}」
+      <cite><a href="{{EVIDENCE_SOURCE_URL_2}}">{{EVIDENCE_SOURCE_LABEL_2}}</a></cite>
+    </blockquote>
+
+    <div class="block-label">Gap</div>
+    <p>{{GAP_TEXT}}</p>
+
+    <div class="block-label">強み・課題</div>
+    <div class="cols">
+      <div class="strength">
+        <h5>強み</h5>
+        <ul>
+          <li>{{STRENGTH_1}}</li>
+        </ul>
+      </div>
+      <div class="concern">
+        <h5>課題</h5>
+        <ul>
+          <li>{{CONCERN_1}}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block-label">Action</div>
+    <ul>
+      <li>{{ACTION_1}}</li>
+      <li>{{ACTION_2}}</li>
+    </ul>
+  </section>
+
+  <section class="uncollected">
+    <h4>未収集ソース</h4>
+    <ul>
+      <li>{{UNCOLLECTED_SOURCE_1}}</li>
+    </ul>
+  </section>
+  <!-- SUBJECT-SECTION-END -->
+
+  <footer>
+    このレポートは retrospective-gap スキルにより生成されました。
+  </footer>
+
+</div>
+</body>
+</html>
