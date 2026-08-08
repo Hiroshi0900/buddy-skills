@@ -6,6 +6,8 @@ output: html                     # html | markdown | pdf
 subjects:
   # 個人の例
   - name: 田中
+    slack_user: "@tanaka"        # 任意: アイコン取得用のSlackユーザー(表示名/@ハンドル/メンバーID)
+    # icon: ~/photos/tanaka.png  # 任意: 画像ファイルを直接指定する場合(slack_userより優先)
     goals:
       - "APIのレスポンス改善をリードする"
       - "後輩メンバーのレビュー育成"
