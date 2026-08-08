@@ -1,0 +1,31 @@
+# retrospective-gap 設定ファイル
+# 使い方: このファイルをコピーして編集し、スキル実行時にパスを渡す
+period: 2026-07-01..2026-07-31   # 振り返り対象期間 (YYYY-MM-DD..YYYY-MM-DD)
+output: html                     # html | markdown | pdf
+
+subjects:
+  # 個人の例
+  - name: 田中
+    goals:
+      - "APIのレスポンス改善をリードする"
+      - "後輩メンバーのレビュー育成"
+    evidence:
+      - type: slack-channel      # slack-channel | slack-thread | git | file | notion
+        ref: "#team-backend"
+      - type: slack-thread
+        ref: "https://example.slack.com/archives/C0123/p1720000000000000"
+      - type: git
+        ref: ~/develop/app
+        author: tanaka           # git のみ: --author に渡す値
+      - type: file
+        ref: ~/docs/2026-07-mtg-notes.md
+      - type: notion
+        ref: "https://www.notion.so/xxxx"
+
+  # チームの例
+  - name: チーム全体
+    goals:
+      - "スプリントゴールの達成率を安定させる"
+    evidence:
+      - type: slack-channel
+        ref: "#team-general"
