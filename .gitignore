@@ -1,1 +1,7 @@
 .DS_Store
+retro-config*.yaml
+retro-report-*.html
+retro-report-*.md
+retro-report-*.pdf
+retro-evidence-*
+.superpowers/
